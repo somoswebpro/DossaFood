@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Dossa Food | Delivery de raciones saludables</title>
+    <meta name="description" content="Entrega de raciones de alimentación saludable. Ahorra tiempo en compras y cocina, mientras comes sano y delicioso.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- GSAP para animaciones suaves -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: Inter + Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Swiper para carrusel de testimonios -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        fresh: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                            950: '#052e16',
+                        },
+                        leaf: {
+                            50: '#f7fee7',
+                            100: '#ecfccb',
+                            200: '#d9f99d',
+                            300: '#bef264',
+                            400: '#a3e635',
+                            500: '#84cc16',
+                            600: '#65a30d',
+                            700: '#4d7c0f',
+                            800: '#3f6212',
+                            900: '#365314',
+                        }
+                    },
+                    fontFamily: {
+                        'heading': ['Poppins', 'sans-serif'],
+                        'body': ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-up': 'fadeUp 0.7s ease-out forwards',
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-in': 'slideIn 0.6s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(25px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideIn: {
+                            '0%': { opacity: '0', transform: 'translateX(-30px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            color: #1a2e1f;
+            overflow-x: hidden;
+        }
+        
+        /* Glass morphism suave */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* Botón principal verde fresco */
+        .btn-primary {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(34, 197, 94, 0.4);
+        }
+        
+        /* Botón outline */
+        .btn-outline {
+            border: 1.5px solid #22c55e;
+            color: #16a34a;
+            background: transparent;
+            transition: all 0.3s;
+        }
+        
+        .btn-outline:hover {
+            background: #22c55e;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* Navegación */
+        .nav-link {
+            position: relative;
+            font-weight: 500;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #22c55e;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        /* Hero background */
+        .hero-bg {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 40%, #fefce8 100%);
+            position: relative;
+        }
+        
+        /* Tarjetas de menú */
+        .menu-card {
+            background: white;
+            border-radius: 1.25rem;
+            transition: all 0.4s;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .menu-card:hover {
+            transform: translateY(-8px);
+            border-color: #22c55e;
+            box-shadow: 0 20px 35px -12px rgba(34, 197, 94, 0.2);
+        }
+        
+        /* Selector de días */
+        .day-selector {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .day-selector.active {
+            background: #22c55e;
+            color: white;
+            border-color: #22c55e;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+        
+        /* Badge decorativo */
+        .badge-green {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            border-radius: 100px;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #e5e7eb; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #22c55e; border-radius: 10px; }
+        
+        /* Loader */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+        
+        /* Inputs */
+        .input-modern {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s;
+            border-radius: 1rem;
+        }
+        
+        .input-modern:focus {
+            outline: none;
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+        }
+        
+        /* Línea decorativa */
+        .green-line {
+            width: 70px;
+            height: 3px;
+            background: linear-gradient(90deg, #22c55e, #84cc16);
+            border-radius: 3px;
+        }
+        
+        /* Swiper personalizado */
+        .swiper-pagination-bullet-active {
+            background: #22c55e !important;
+        }
+        
+        .swiper-button-next,
+        .swiper-button-prev {
+            color: #22c55e !important;
+            background: white;
+            width: 40px !important;
+            height: 40px !important;
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .swiper-button-next:after,
+        .swiper-button-prev:after {
+            font-size: 18px !important;
+            font-weight: bold;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Animaciones de entrada */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader" id="loader">
+    <div class="flex flex-col items-center gap-3">
+        <div class="relative">
+            <div class="w-14 h-14 rounded-full border-3 border-fresh-200 border-t-fresh-500 animate-spin"></div>
+            <i class="fas fa-leaf text-fresh-500 text-xl absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></i>
+        </div>
+        <p class="text-fresh-600 font-heading font-semibold tracking-wide">Dossa Food</p>
+    </div>
+</div>
+
+<!-- Navbar -->
+<nav class="fixed top-0 w-full z-50 transition-all duration-500 py-4" id="navbar">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="glass-card py-2.5 px-6 flex justify-between items-center shadow-sm">
+            <div class="flex items-center gap-2 cursor-pointer group" onclick="location.href='#inicio'">
+                <i class="fas fa-seedling text-fresh-500 text-2xl group-hover:scale-110 transition"></i>
+                <span class="font-heading text-xl font-bold text-gray-800">Dossa <span class="text-fresh-600">Food</span></span>
+            </div>
+            
+            <div class="hidden md:flex gap-8 items-center">
+                <a href="#inicio" class="nav-link text-gray-600 hover:text-fresh-600 transition text-sm font-medium">Inicio</a>
+                <a href="#como-funciona" class="nav-link text-gray-600 hover:text-fresh-600 transition text-sm font-medium">Cómo funciona</a>
+                <a href="#menu" class="nav-link text-gray-600 hover:text-fresh-600 transition text-sm font-medium">Menú</a>
+                <a href="#testimonios" class="nav-link text-gray-600 hover:text-fresh-600 transition text-sm font-medium">Opiniones</a>
+                <a href="#contacto" class="btn-primary px-5 py-2 rounded-full text-sm font-semibold shadow-sm">
+                    <i class="fas fa-shopping-bag mr-2"></i>Pedir ahora
+                </a>
+            </div>
+            
+            <button id="mobileMenuBtn" class="md:hidden text-gray-600 text-xl focus:outline-none">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden md:hidden mt-3 glass-card p-5 flex flex-col gap-4">
+            <a href="#inicio" class="py-2 text-gray-700 hover:text-fresh-600 transition">Inicio</a>
+            <a href="#como-funciona" class="py-2 text-gray-700 hover:text-fresh-600 transition">Cómo funciona</a>
+            <a href="#menu" class="py-2 text-gray-700 hover:text-fresh-600 transition">Menú</a>
+            <a href="#testimonios" class="py-2 text-gray-700 hover:text-fresh-600 transition">Opiniones</a>
+            <a href="#contacto" class="btn-primary text-center py-2 rounded-full">Pedir ahora</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="inicio" class="relative min-h-screen flex items-center hero-bg pt-28 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1920&h=1080&fit=crop')] opacity-5 bg-cover bg-center"></div>
+    
+    <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-16">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <div class="animate-on-scroll">
+                <div class="inline-flex items-center gap-2 badge-green px-4 py-2 rounded-full mb-6">
+                    <i class="fas fa-check-circle text-fresh-500 text-xs"></i>
+                    <span class="text-fresh-700 text-xs font-semibold tracking-wide">NUEVO</span>
+                </div>
+                <h1 class="font-heading text-5xl md:text-6xl lg:text-7xl font-bold text-gray-900 leading-tight">
+                    Delivery de raciones <br>
+                    <span class="text-fresh-600">saludables</span>
+                </h1>
+                <p class="text-gray-600 text-lg mt-6 leading-relaxed max-w-lg">
+                    Ahorra tiempo en compras y cocina, mientras comes sano, equilibrado y delicioso. 
+                    Comida preparada por chefs, entregada en tu casa u oficina.
+                </p>
+                <div class="flex flex-wrap gap-4 mt-8">
+                    <a href="#menu" class="btn-primary px-8 py-3.5 rounded-full text-base font-semibold inline-flex items-center gap-2">
+                        Elegir mi plan <i class="fas fa-arrow-right text-sm"></i>
+                    </a>
+                    <a href="#como-funciona" class="btn-outline px-8 py-3.5 rounded-full text-base font-medium inline-flex items-center gap-2">
+                        <i class="fas fa-play-circle"></i> Cómo funciona
+                    </a>
+                </div>
+                
+                <!-- Trust badges -->
+                <div class="flex flex-wrap gap-6 mt-12 pt-6 border-t border-gray-200">
+                    <div><i class="fas fa-truck-fast text-fresh-500 text-lg"></i><span class="text-gray-600 text-sm ml-2">Envío gratis</span></div>
+                    <div><i class="fas fa-leaf text-fresh-500 text-lg"></i><span class="text-gray-600 text-sm ml-2">Ingredientes frescos</span></div>
+                    <div><i class="fas fa-heart text-fresh-500 text-lg"></i><span class="text-gray-600 text-sm ml-2">Sin conservantes</span></div>
+                </div>
+            </div>
+            
+            <div class="relative animate-on-scroll">
+                <div class="relative">
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&h=550&fit=crop" alt="Comida saludable" class="rounded-3xl shadow-2xl w-full object-cover">
+                    <div class="absolute -bottom-5 -left-5 w-32 h-32 bg-fresh-500/10 rounded-full blur-2xl -z-10"></div>
+                    <div class="absolute -top-5 -right-5 w-40 h-40 bg-leaf-400/10 rounded-full blur-2xl -z-10"></div>
+                </div>
+                <div class="absolute -bottom-8 left-8 bg-white rounded-2xl shadow-xl p-3 flex items-center gap-3">
+                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                    <div><span class="font-bold text-gray-800">4.9</span><span class="text-gray-500 text-sm"> / 5</span></div>
+                    <div class="w-px h-6 bg-gray-200 mx-2"></div>
+                    <i class="fas fa-users text-fresh-500"></i>
+                    <span class="text-gray-600 text-sm">+2,500 clientes</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 animate-bounce cursor-pointer z-10" onclick="document.getElementById('como-funciona').scrollIntoView({behavior:'smooth'})">
+        <div class="w-8 h-12 rounded-full border border-gray-300 flex justify-center pt-2">
+            <i class="fas fa-chevron-down text-gray-400 text-sm"></i>
+        </div>
+    </div>
+</section>
+
+<!-- Cómo funciona -->
+<section id="como-funciona" class="py-24 px-6 bg-white">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-14 animate-on-scroll">
+            <span class="text-fresh-600 uppercase tracking-[0.2em] text-xs font-semibold">Cómo funciona</span>
+            <h2 class="font-heading text-4xl md:text-5xl font-bold text-gray-900 mt-3">Simple, rápido y <span class="text-fresh-600">saludable</span></h2>
+            <div class="green-line mx-auto mt-4"></div>
+            <p class="text-gray-500 max-w-2xl mx-auto mt-4">Elige tu plan, personaliza tus comidas y recibe todo listo para disfrutar.</p>
+        </div>
+        
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="text-center p-6 animate-on-scroll">
+                <div class="w-20 h-20 mx-auto bg-fresh-100 rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fas fa-clipboard-list text-fresh-600 text-3xl"></i>
+                </div>
+                <div class="w-8 h-8 bg-fresh-500 text-white rounded-full flex items-center justify-center mx-auto mb-3 text-sm font-bold">1</div>
+                <h3 class="font-heading text-xl font-bold text-gray-800 mb-2">Elige tu plan</h3>
+                <p class="text-gray-500 text-sm">Selecciona entre 5, 7 o 10 días de comidas según tus necesidades.</p>
+            </div>
+            <div class="text-center p-6 animate-on-scroll">
+                <div class="w-20 h-20 mx-auto bg-fresh-100 rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fas fa-utensils text-fresh-600 text-3xl"></i>
+                </div>
+                <div class="w-8 h-8 bg-fresh-500 text-white rounded-full flex items-center justify-center mx-auto mb-3 text-sm font-bold">2</div>
+                <h3 class="font-heading text-xl font-bold text-gray-800 mb-2">Personaliza tus comidas</h3>
+                <p class="text-gray-500 text-sm">Elige tus platos favoritos de nuestro menú semanal.</p>
+            </div>
+            <div class="text-center p-6 animate-on-scroll">
+                <div class="w-20 h-20 mx-auto bg-fresh-100 rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fas fa-truck text-fresh-600 text-3xl"></i>
+                </div>
+                <div class="w-8 h-8 bg-fresh-500 text-white rounded-full flex items-center justify-center mx-auto mb-3 text-sm font-bold">3</div>
+                <h3 class="font-heading text-xl font-bold text-gray-800 mb-2">Recibe en tu puerta</h3>
+                <p class="text-gray-500 text-sm">Entregas en tu casa, oficina o punto de retiro.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Selector de días y menú -->
+<section id="menu" class="py-24 px-6 bg-gray-50">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12 animate-on-scroll">
+            <span class="text-fresh-600 uppercase tracking-[0.2em] text-xs font-semibold">Nuestros planes</span>
+            <h2 class="font-heading text-4xl md:text-5xl font-bold text-gray-900 mt-3">Elige tu <span class="text-fresh-600">menú semanal</span></h2>
+            <div class="green-line mx-auto mt-4"></div>
+        </div>
+        
+        <!-- Selector de días -->
+        <div class="flex justify-center gap-4 mb-10 animate-on-scroll">
+            <div class="day-selector active px-8 py-3 rounded-full border border-fresh-300 font-semibold text-fresh-700 hover:bg-fresh-500 hover:text-white transition" data-days="5">5 días</div>
+            <div class="day-selector px-8 py-3 rounded-full border border-gray-300 font-semibold text-gray-600 hover:bg-fresh-500 hover:text-white transition" data-days="7">7 días</div>
+            <div class="day-selector px-8 py-3 rounded-full border border-gray-300 font-semibold text-gray-600 hover:bg-fresh-500 hover:text-white transition" data-days="10">10 días</div>
+        </div>
+        
+        <!-- Precio dinámico -->
+        <div class="text-center mb-8 animate-on-scroll">
+            <p class="text-gray-500">Desde</p>
+            <div class="inline-flex items-baseline gap-1">
+                <span class="text-3xl font-bold text-fresh-600" id="priceDisplay">$89.900</span>
+                <span class="text-gray-500">COP / semana</span>
+            </div>
+            <p class="text-sm text-gray-400 mt-1">*Ahorra hasta 30% comparado con comprar por separado</p>
+        </div>
+        
+        <!-- Grid de comidas -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="mealsGrid">
+            <!-- JS genera dinámicamente -->
+        </div>
+        
+        <div class="text-center mt-10">
+            <a href="#contacto" class="btn-primary px-8 py-3.5 rounded-full text-base font-semibold inline-flex items-center gap-2">
+                Personalizar mi pedido <i class="fas fa-arrow-right text-sm"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Delivery y pago -->
+<section class="py-24 px-6 bg-white">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <div class="animate-on-scroll order-2 lg:order-1">
+                <span class="text-fresh-600 uppercase tracking-[0.2em] text-xs font-semibold">Delivery y pago</span>
+                <h2 class="font-heading text-4xl md:text-5xl font-bold text-gray-900 mt-3">Entregas rápidas y <span class="text-fresh-600">pago seguro</span></h2>
+                <div class="green-line my-5"></div>
+                <p class="text-gray-600 leading-relaxed mb-5">
+                    Realizamos entregas en toda la ciudad con nuestro servicio de mensajería especializada. 
+                    Los pedidos se entregan en la mañana, listos para tu consumo diario.
+                </p>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3"><i class="fas fa-store text-fresh-500 w-6"></i><span>Retiro en tienda sin costo</span></div>
+                    <div class="flex items-center gap-3"><i class="fas fa-building text-fresh-500 w-6"></i><span>Envío a oficinas</span></div>
+                    <div class="flex items-center gap-3"><i class="fas fa-laptop text-fresh-500 w-6"></i><span>Pago online con tarjeta o transferencia</span></div>
+                </div>
+                <div class="mt-8 flex gap-4">
+                    <img src="https://cdn-icons-png.flaticon.com/512/196/196539.png" class="h-8 w-auto opacity-60" alt="Visa">
+                    <img src="https://cdn-icons-png.flaticon.com/512/196/196561.png" class="h-8 w-auto opacity-60" alt="Mastercard">
+                    <img src="https://cdn-icons-png.flaticon.com/512/196/196578.png" class="h-8 w-auto opacity-60" alt="PayPal">
+                </div>
+            </div>
+            <div class="animate-on-scroll order-1 lg:order-2">
+                <div class="relative">
+                    <img src="https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?w=600&h=450&fit=crop" alt="Delivery" class="rounded-2xl shadow-xl w-full">
+                    <div class="absolute -bottom-4 -right-4 bg-white rounded-xl shadow-lg p-3 flex items-center gap-2">
+                        <i class="fas fa-clock text-fresh-500"></i>
+                        <span class="text-gray-700 text-sm font-medium">Entregas antes de 8am</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonios con Swiper -->
+<section id="testimonios" class="py-24 px-6 bg-gray-50">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-12 animate-on-scroll">
+            <span class="text-fresh-600 uppercase tracking-[0.2em] text-xs font-semibold">Opiniones reales</span>
+            <h2 class="font-heading text-4xl md:text-5xl font-bold text-gray-900 mt-3">Lo que dicen de <span class="text-fresh-600">nosotros</span></h2>
+            <div class="green-line mx-auto mt-4"></div>
+        </div>
+        
+        <div class="swiper testimonial-swiper animate-on-scroll">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <div class="bg-white rounded-2xl p-8 shadow-md">
+                        <div class="flex gap-1 text-yellow-400 mb-4">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed">"La mejor decisión que tomé para mejorar mi alimentación. Las comidas son deliciosas, variadas y llegan puntuales. Llevo 3 meses y he bajado 8kg sin esfuerzo."</p>
+                        <div class="flex items-center gap-3 mt-5">
+                            <div class="w-10 h-10 rounded-full bg-fresh-100 flex items-center justify-center"><span class="font-bold text-fresh-600">MC</span></div>
+                            <div><h4 class="font-semibold text-gray-800">María Camila</h4><p class="text-gray-400 text-xs">Cliente desde 2025</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="bg-white rounded-2xl p-8 shadow-md">
+                        <div class="flex gap-1 text-yellow-400 mb-4">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed">"Trabajo desde casa y no tenía tiempo para cocinar sano. Dossa Food me salvó la vida. Excelente relación calidad-precio."</p>
+                        <div class="flex items-center gap-3 mt-5">
+                            <div class="w-10 h-10 rounded-full bg-fresh-100 flex items-center justify-center"><span class="font-bold text-fresh-600">AR</span></div>
+                            <div><h4 class="font-semibold text-gray-800">Andrés Rodríguez</h4><p class="text-gray-400 text-xs">Cliente desde 2024</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="bg-white rounded-2xl p-8 shadow-md">
+                        <div class="flex gap-1 text-yellow-400 mb-4">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed">"Los ingredientes son frescos, las porciones justas y el sabor increíble. Mi familia también se ha sumado al plan."</p>
+                        <div class="flex items-center gap-3 mt-5">
+                            <div class="w-10 h-10 rounded-full bg-fresh-100 flex items-center justify-center"><span class="font-bold text-fresh-600">LV</span></div>
+                            <div><h4 class="font-semibold text-gray-800">Laura Vargas</h4><p class="text-gray-400 text-xs">Cliente desde 2025</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="bg-white rounded-2xl p-8 shadow-md">
+                        <div class="flex gap-1 text-yellow-400 mb-4">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed">"Me encanta poder elegir mis platos cada semana. El servicio al cliente es excelente y siempre resuelven rápido."</p>
+                        <div class="flex items-center gap-3 mt-5">
+                            <div class="w-10 h-10 rounded-full bg-fresh-100 flex items-center justify-center"><span class="font-bold text-fresh-600">CP</span></div>
+                            <div><h4 class="font-semibold text-gray-800">Carlos Pérez</h4><p class="text-gray-400 text-xs">Cliente desde 2024</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-pagination mt-6"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Contacto / Pedido -->
+<section id="contacto" class="py-24 px-6 bg-white">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-12 animate-on-scroll">
+            <span class="text-fresh-600 uppercase tracking-[0.2em] text-xs font-semibold">Contacto</span>
+            <h2 class="font-heading text-4xl md:text-5xl font-bold text-gray-900 mt-3">¿Listo para <span class="text-fresh-600">comer sano?</span></h2>
+            <div class="green-line mx-auto mt-4"></div>
+        </div>
+        
+        <div class="grid md:grid-cols-2 gap-12">
+            <div class="space-y-6 animate-on-scroll">
+                <div class="flex items-start gap-4 p-4 rounded-xl bg-gray-50">
+                    <div class="w-12 h-12 rounded-full bg-fresh-100 flex items-center justify-center"><i class="fas fa-map-marker-alt text-fresh-600"></i></div>
+                    <div><h4 class="font-semibold text-gray-800">Dirección</h4><p class="text-gray-500 text-sm">Calle 85 #15-30, Bogotá</p></div>
+                </div>
+                <div class="flex items-start gap-4 p-4 rounded-xl bg-gray-50">
+                    <div class="w-12 h-12 rounded-full bg-fresh-100 flex items-center justify-center"><i class="fas fa-phone-alt text-fresh-600"></i></div>
+                    <div><h4 class="font-semibold text-gray-800">Teléfono</h4><p class="text-gray-500 text-sm">+57 300 123 4567</p></div>
+                </div>
+                <div class="flex items-start gap-4 p-4 rounded-xl bg-gray-50">
+                    <div class="w-12 h-12 rounded-full bg-fresh-100 flex items-center justify-center"><i class="fas fa-envelope text-fresh-600"></i></div>
+                    <div><h4 class="font-semibold text-gray-800">Email</h4><p class="text-gray-500 text-sm">hola@dossafood.com</p></div>
+                </div>
+                <div class="pt-4 flex gap-5">
+                    <i class="fab fa-instagram text-gray-400 hover:text-fresh-500 cursor-pointer transition text-xl"></i>
+                    <i class="fab fa-facebook text-gray-400 hover:text-fresh-500 cursor-pointer transition text-xl"></i>
+                    <i class="fab fa-whatsapp text-gray-400 hover:text-fresh-500 cursor-pointer transition text-xl"></i>
+                </div>
+            </div>
+            
+            <div class="glass-card p-7 animate-on-scroll shadow-lg">
+                <form id="contactForm" class="space-y-5">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <input type="text" id="name" placeholder="Nombre completo" class="input-modern w-full rounded-xl px-5 py-3 text-sm">
+                        <input type="email" id="email" placeholder="Correo electrónico" class="input-modern w-full rounded-xl px-5 py-3 text-sm">
+                    </div>
+                    <input type="tel" id="phone" placeholder="Teléfono" class="input-modern w-full rounded-xl px-5 py-3 text-sm">
+                    <select id="plan" class="input-modern w-full rounded-xl px-5 py-3 text-sm">
+                        <option value="">Selecciona tu plan</option>
+                        <option>Plan 5 días - $89.900 COP</option>
+                        <option>Plan 7 días - $119.900 COP</option>
+                        <option>Plan 10 días - $159.900 COP</option>
+                    </select>
+                    <textarea id="message" rows="3" placeholder="Preferencias alimenticias o restricciones..." class="input-modern w-full rounded-xl px-5 py-3 text-sm"></textarea>
+                    <button type="submit" class="btn-primary w-full py-3.5 rounded-xl font-semibold text-base">Solicitar mi plan <i class="fas fa-arrow-right ml-2"></i></button>
+                    <p class="text-gray-400 text-xs text-center">Un asesor te contactará para personalizar tu menú.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-gray-900 py-12">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+        <div class="flex justify-center items-center gap-2 mb-4">
+            <i class="fas fa-seedling text-fresh-500 text-xl"></i>
+            <span class="font-heading text-xl text-white">Dossa <span class="text-fresh-500">Food</span></span>
+        </div>
+        <p class="text-gray-400 text-sm">© 2026 Dossa Food. Todos los derechos reservados.</p>
+        <p class="text-gray-500 text-xs mt-2">Comida saludable entregada en tu puerta.</p>
+    </div>
+</footer>
+
+<script>
+    // Menú de comidas
+    const meals = [
+        { name: "Pollo a la plancha", desc: "Con quinoa, brócoli y salsa verde", calories: "480 cal", protein: "38g", img: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=300&h=200&fit=crop" },
+        { name: "Salmón al horno", desc: "Con espárragos y puré de camote", calories: "520 cal", protein: "42g", img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=300&h=200&fit=crop" },
+        { name: "Bowlt vegetariano", desc: "Quinoa, aguacate, garbanzos y tahini", calories: "410 cal", protein: "15g", img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=200&fit=crop" },
+        { name: "Carne molida magra", desc: "Con arroz integral y ejotes", calories: "550 cal", protein: "45g", img: "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=300&h=200&fit=crop" },
+        { name: "Pasta integral", desc: "Salsa pomodoro y albahaca", calories: "490 cal", protein: "18g", img: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=300&h=200&fit=crop" },
+        { name: "Tofu salteado", desc: "Con verduras y salsa teriyaki", calories: "380 cal", protein: "22g", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=300&h=200&fit=crop" }
+    ];
+    
+    const mealsGrid = document.getElementById('mealsGrid');
+    function renderMeals() {
+        mealsGrid.innerHTML = meals.map(meal => `
+            <div class="menu-card overflow-hidden">
+                <img src="${meal.img}" class="w-full h-48 object-cover">
+                <div class="p-5">
+                    <h3 class="font-heading font-bold text-gray-800">${meal.name}</h3>
+                    <p class="text-gray-500 text-sm mt-1">${meal.desc}</p>
+                    <div class="flex justify-between items-center mt-3">
+                        <div class="flex gap-3 text-xs text-gray-500">
+                            <span><i class="fas fa-fire text-fresh-500"></i> ${meal.calories}</span>
+                            <span><i class="fas fa-dumbbell text-fresh-500"></i> ${meal.protein}</span>
+                        </div>
+                        <button class="text-fresh-600 text-sm font-semibold hover:text-fresh-700">Agregar</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+    renderMeals();
+    
+    // Selector de días
+    const daySelectors = document.querySelectorAll('.day-selector');
+    const priceDisplay = document.getElementById('priceDisplay');
+    const prices = { 5: '$89.900', 7: '$119.900', 10: '$159.900' };
+    
+    daySelectors.forEach(selector => {
+        selector.addEventListener('click', () => {
+            daySelectors.forEach(s => s.classList.remove('active'));
+            selector.classList.add('active');
+            const days = selector.getAttribute('data-days');
+            priceDisplay.textContent = prices[days];
+        });
+    });
+    
+    // Loader
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => loader.style.display = 'none', 500);
+            initScrollAnimations();
+            initSwiper();
+        }, 500);
+    });
+    
+    // Scroll animations
+    function initScrollAnimations() {
+        const animatedElements = document.querySelectorAll('.animate-on-scroll');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+        animatedElements.forEach(el => observer.observe(el));
+        
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.utils.toArray('.menu-card').forEach((card, i) => {
+            gsap.from(card, {
+                scrollTrigger: { trigger: card, start: "top 85%" },
+                y: 40,
+                opacity: 0,
+                duration: 0.5,
+                delay: i * 0.05
+            });
+        });
+    }
+    
+    // Swiper testimonios
+    function initSwiper() {
+        new Swiper('.testimonial-swiper', {
+            slidesPerView: 1,
+            spaceBetween: 30,
+            loop: true,
+            autoplay: { delay: 4000, disableOnInteraction: false },
+            pagination: { el: '.swiper-pagination', clickable: true },
+            breakpoints: { 768: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }
+        });
+    }
+    
+    // Mobile menu
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    document.querySelectorAll('#mobileMenu a').forEach(link => link.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+    
+    // Navbar scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) navbar.querySelector('.glass-card').classList.add('shadow-md', 'bg-white/98');
+        else navbar.querySelector('.glass-card').classList.remove('shadow-md', 'bg-white/98');
+    });
+    
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const targetId = this.getAttribute('href');
+            if (targetId === "#" || targetId === "") return;
+            const target = document.querySelector(targetId);
+            if (target) {
+                e.preventDefault();
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                mobileMenu.classList.add('hidden');
+            }
+        });
+    });
+    
+    // Formulario
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('name').value.trim();
+        if (!name) { alert('Por favor ingresa tu nombre.'); return; }
+        alert(`✅ ¡Gracias ${name}!\n\nUn asesor de Dossa Food se comunicará contigo para personalizar tu plan de alimentación.`);
+        e.target.reset();
+    });
+</script>
+</body>
+</html>
